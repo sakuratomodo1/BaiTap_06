@@ -5,11 +5,6 @@ dotenv.config();
 
 const { DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_DIALECT, DB_PORT } = process.env;
 
-if (!DB_NAME || !DB_USER || !DB_PASSWORD || !DB_HOST || !DB_DIALECT) {
-    console.error("Database connection variables are not fully defined in .env");
-    process.exit(1);
-}
-
 const sequelize = new Sequelize(
     DB_NAME,
     DB_USER,
@@ -25,7 +20,15 @@ const sequelize = new Sequelize(
 const connection = async () => {
     try {
         await sequelize.authenticate();
-        console.log("MySQL Connection has been established successfully.");
+        console.log("✅ MySQL Connection has been established successfully.");
+
+        // --- THÊM ĐOẠN NÀY ---
+        // alter: true => Tự động sửa bảng nếu có thay đổi cột
+        // force: false => Không xóa bảng cũ (nếu để true là nó xóa sạch dữ liệu đấy)
+        await sequelize.sync({ alter: true });
+        console.log("✅ All models were synchronized successfully.");
+        // ---------------------
+
     } catch (error) {
         console.error("Unable to connect to the database:", error.message);
         process.exit(1);

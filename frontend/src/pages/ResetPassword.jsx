@@ -11,14 +11,13 @@ const ResetPassword = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // 1. Tự động lấy token từ URL khi trang được tải
+  // 1. Tự động lấy token từ URL
   useEffect(() => {
     const tokenFromUrl = searchParams.get("token");
     if (tokenFromUrl) {
       setToken(tokenFromUrl);
     } else {
       toast.error("Đường dẫn không hợp lệ. Không tìm thấy token.");
-      // Có thể chuyển hướng về trang login/forgot-password
     }
   }, [searchParams]);
 
@@ -34,7 +33,7 @@ const ResetPassword = () => {
       return;
     }
     if (!token) {
-      toast.error("Token không hợp lệ. Vui lòng thử lại từ link email.");
+      toast.error("Token không hợp lệ.");
       return;
     }
 
@@ -44,13 +43,12 @@ const ResetPassword = () => {
       const data = response.data;
 
       if (data.EC === 0) {
-        toast.success(data.EM); // "Cập nhật mật khẩu thành công."
-        // Chờ 2 giây rồi chuyển về trang login
+        toast.success(data.EM);
         setTimeout(() => {
-          navigate("/login"); // Thay đổi link này nếu cần
+          navigate("/login");
         }, 2000);
       } else {
-        toast.error(data.EM); // "Token không hợp lệ hoặc đã hết hạn."
+        toast.error(data.EM);
       }
     } catch (error) {
       console.error("Lỗi reset mật khẩu:", error);
@@ -60,19 +58,14 @@ const ResetPassword = () => {
     }
   };
 
-  // Nếu không có token, hiển thị thông báo lỗi
+  // UI khi không có token (Lỗi)
   if (!token) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-100">
-        <div className="w-full max-w-md rounded-lg bg-white p-8 text-center shadow-md">
-          <h2 className="text-2xl font-bold text-red-600">Lỗi: Token không hợp lệ</h2>
-          <p className="mt-4 text-gray-700">
-            Token reset mật khẩu không được tìm thấy hoặc đã hết hạn.
-          </p>
-          <Link
-            to="/forgot-password"
-            className="mt-6 inline-block font-semibold text-blue-600 hover:text-blue-500"
-          >
+      <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
+        <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-xl">
+          <h2 className="text-2xl font-bold text-red-600 mb-4">Lỗi Token</h2>
+          <p className="text-gray-600 mb-6">Link reset mật khẩu không tồn tại hoặc đã hết hạn.</p>
+          <Link to="/forgot-password" className="inline-block px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-all font-bold">
             Yêu cầu lại link mới
           </Link>
         </div>
@@ -80,56 +73,46 @@ const ResetPassword = () => {
     );
   }
 
-  // Nếu có token, hiển thị form
+  // UI Chính
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
-      <div className="w-full max-w-md rounded-lg bg-white p-8 shadow-md">
-        <h2 className="mb-6 text-center text-3xl font-bold text-gray-900">
-          Tạo Mật Khẩu Mới
-        </h2>
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="mb-4">
-            <label
-              htmlFor="password"
-              className="mb-2 block text-sm font-medium text-gray-700"
-            >
-              Mật khẩu mới
-            </label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-md border border-gray-300 p-3 text-gray-900 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-              required
-            />
-          </div>
-          <div className="mb-6">
-            <label
-              htmlFor="confirmPassword"
-              className="mb-2 block text-sm font-medium text-gray-700"
-            >
-              Xác nhận mật khẩu mới
-            </label>
-            <input
-              type="password"
-              id="confirmPassword"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full rounded-md border border-gray-300 p-3 text-gray-900 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-              required
-            />
-          </div>
-          <div>
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5">
+        <div className="bg-indigo-600 p-8 text-center">
+          <h2 className="text-2xl font-bold text-white">Đặt Lại Mật Khẩu</h2>
+          <p className="mt-2 text-indigo-100">Tạo mật khẩu mới cho tài khoản của bạn.</p>
+        </div>
+
+        <div className="p-8">
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            <div>
+              <label className="mb-1 block text-sm font-semibold text-gray-700">Mật khẩu mới</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border-gray-300 px-4 py-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all"
+                required
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-semibold text-gray-700">Xác nhận mật khẩu</label>
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full rounded-xl border-gray-300 px-4 py-3 text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all"
+                required
+              />
+            </div>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex w-full justify-center rounded-md bg-blue-600 px-3 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-4 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg transition-all hover:bg-indigo-700 disabled:opacity-70"
             >
-              {isLoading ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
+              {isLoading ? "Đang cập nhật..." : "Lưu Mật Khẩu"}
             </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   );
